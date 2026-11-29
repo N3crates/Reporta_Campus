@@ -908,3 +908,39 @@ svg {
         font-size: 25px;
     }
 }
+
+/* Refuerzos de responsividad y áreas táctiles en móvil */
+html,
+body {
+    overflow-x: clip;
+}
+
+.nav-access,
+.nav-register {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+}
+
+.btn-table-edit,
+.btn-table-delete {
+    min-height: 36px;
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    .session-user {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .session-name {
+        max-width: 210px;
+    }
+
+    .admin-table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
