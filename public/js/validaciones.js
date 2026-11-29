@@ -1,41 +1,54 @@
+// Validacion de campos del formulario de reporte (longitudes y campos obligatorios)
 export function validarIncidencia(datos) {
     const errores = [];
     const campos = [
-        ['titulo', 'El título', 3, 100],
-        ['descripcion', 'La descripción', 10, 500],
-        ['aula', 'El aula o espacio', 1, 100],
-        ['categoriaId', 'La categoría', 1, 100],
-        ['edificioId', 'El edificio', 1, 100]
+        ['titulo', 'El título', 3, 100, 'es obligatorio.'],
+        ['descripcion', 'La descripción', 10, 500, 'es obligatoria.'],
+        ['aula', 'El aula o espacio', 1, 100, 'es obligatorio.'],
+        ['categoriaId', 'La categoría', 1, 100, 'es obligatoria.'],
+        ['edificioId', 'El edificio', 1, 100, 'es obligatorio.']
     ];
-    for (const [campo, nombre, minimo, limite] of campos) {
+
+    // Limpiar espacios en blanco y verificar rangos de caracteres
+    for (const [campo, nombre, minimo, limite, sufijoObligatorio] of campos) {
         const valor = String(datos[campo] || '').trim();
         if (!valor) {
-            errores.push({ campo, mensaje: nombre + ' es obligatorio.' });
+            errores.push({ campo, mensaje: nombre + ' ' + sufijoObligatorio });
         } else if (valor.length < minimo) {
             errores.push({ campo, mensaje: nombre + ' debe tener al menos ' + minimo + ' caracteres.' });
         } else if (valor.length > limite) {
             errores.push({ campo, mensaje: nombre + ' admite hasta ' + limite + ' caracteres.' });
         }
     }
+
+    // Comprobar que la prioridad seleccionada sea una de las permitidas
     if (!['baja', 'media', 'alta'].includes(datos.prioridad)) {
         errores.push({ campo: 'prioridad', mensaje: 'Selecciona una prioridad válida.' });
     }
+
     return errores;
 }
 
+// Verifica que la categoria y el edificio seleccionados existan en Firestore
 export async function validarCatalogos(datos) {
     const { db, doc, getDoc } = await import('./firebase.js');
     const catalogos = [
-        ['categoriaId', 'categorias', 'La categoría'],
-        ['edificioId', 'edificios', 'El edificio']
+        ['categoriaId', 'categorias', 'La categoría', ' es obligatoria.'],
+        ['edificioId', 'edificios', 'El edificio', ' es obligatorio.']
     ];
-    const errores = await Promise.all(catalogos.map(async function ([campo, coleccion, nombre]) {
-        const registro = await getDoc(doc(db, coleccion, datos[campo]));
+
+    const errores = await Promise.all(catalogos.map(async function ([campo, coleccion, nombre, sufijo]) {
+        const valor = String(datos[campo] || '').trim();
+        if (!valor) {
+            return { campo, mensaje: nombre + sufijo };
+        }
+        const registro = await getDoc(doc(db, coleccion, valor));
         if (!registro.exists()) {
             return { campo, mensaje: nombre + ' ya no existe. Selecciona otra opción.' };
         }
         return null;
     }));
+
     return errores.filter(Boolean);
 }
 
