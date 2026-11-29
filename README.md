@@ -1,130 +1,201 @@
 # ReportaCampus
 
-Proyecto 09 de Aplicaciones de Internet 2026. Permite reportar y dar seguimiento
-a incidencias de mantenimiento, iluminación, cómputo, limpieza y mobiliario del campus.
+Sistema web para el reporte, gestión y seguimiento de incidencias de mantenimiento, cómputo, iluminación, limpieza y mobiliario en las instalaciones universitarias.
 
-## Ejecutar la aplicación
+**Proyecto 09 · Aplicaciones de Internet 2026 · Universidad de Guanajuato**
 
-1. Clonar el repositorio y seleccionar la rama de esta entrega:
+---
 
-   ~~~text
+## 🚀 Instalación y ejecución rápida
+
+La aplicación es un desarrollo web estático moderno basado en HTML5, CSS con Tailwind (CDN), JavaScript modular (ES Modules) y Firebase Web SDK v10.8.0. **No requiere** `npm install`, frameworks pesados, compiladores ni un servidor de backend en Node.js.
+
+### Ejecución en un solo comando (desde un clon limpio)
+
+1. Clonar el repositorio y acceder a la carpeta del proyecto:
+
+   ```bash
    git clone https://github.com/N3crates/Reporta_Campus.git
    cd Reporta_Campus
-   git switch feature/r2-ui-formularios-filtros
-   ~~~
+   ```
 
-2. Abrir la carpeta con Visual Studio Code y usar **Open with Live Server** sobre
-   `public/index.html`. Si el servidor abre la raíz del repositorio, entrar a
-   `/public/index.html`.
-3. Se requiere conexión para Tailwind CDN, Google Fonts y los SDK de Firebase.
-   La aplicación usa HTML, Tailwind y JavaScript sin frameworks; no requiere npm,
-   compilación ni un servidor Node. Abrir archivos mediante HTTP, no con doble clic.
+2. Levantar el servidor local con un solo comando:
 
-## Firebase del equipo
+   ```bash
+   npx serve public
+   ```
 
-La configuración web está en `public/js/firebase-config.js`. No contiene claves
-privadas de servidor. El acceso a los datos depende de Authentication y las reglas.
+3. Abrir en el navegador la URL local indicada (habitualmente `http://localhost:3000`).
 
-- Activar Email/Password en Firebase Authentication y autorizar el dominio de acceso.
-- Cada alta crea el perfil `usuarios/{uid}` con rol `reportante`.
-- Un administrador del proyecto debe asignar el primer rol `admin` en la consola.
-  Los roles permitidos son `reportante`, `responsable` y `admin`.
-- Crear los catálogos `categorias` y `edificios` con los IDs/nombres descritos
-  en `docs/modelo-datos.md` y `public/data/seed.json`.
-- Revisar y publicar las reglas de `firestore.rules` y el índice de
-  `firestore.indexes.json` con la cuenta autorizada del equipo. `firebase.json`
-  relaciona ambos archivos. Esta entrega no los despliega al proyecto remoto.
-- Los índices combinan propietario y filtros de estado, prioridad, categoría y
-  edificio con `fechaCreacion DESC`. El personal puede consultar el conjunto
-  de incidencias; un reportante consulta las propias.
+> **Alternativa con Live Server (VS Code):**
+> Abrir la carpeta del proyecto en Visual Studio Code, hacer clic derecho sobre `public/index.html` y seleccionar **Open with Live Server** (o entrar a `http://localhost:5500/public/`).
+>
+> *Nota: Abrir siempre a través de un servidor HTTP local y con conexión activa a Internet para permitir la carga de Tailwind CSS, Google Fonts y los servicios de Firebase.*
 
-La semilla y su cargador se conservan como material de desarrollo de R1. No ejecutar
-el cargador sobre producción: sus propietarios ficticios no corresponden a cuentas
-autenticadas. Las reglas de esta entrega no abren permisos para cargar esos ejemplos.
+---
 
-## Pantallas y comportamiento
+## 🔥 Configuración de Firebase
 
-- Inicio con conteos de las incidencias disponibles para la sesión.
-- Login y registro con identidad UG: azul, amarillo, escudos existentes, Raleway,
-  abejas y arquitectura del campus. Validación, confirmación de contraseña y errores.
-- Alta con catálogos de Firestore, validación y folio generado por la transacción
-  del equipo. El alta escribe incidencia, contador e historial inicial juntos.
-- Edición por ID: precarga y cancelación, conservación del folio/autor/fecha,
-  rechazo de versiones desactualizadas y campos conservados ante errores.
-- Listado y detalle conectados a Firestore; estados de carga, vacío, error,
-  permisos y no encontrado. Los filtros combinados se conservan en la URL.
-- Seguimiento con la transacción de D, UID autenticado y comentario. Se permite
-  reportado → en_proceso → resuelto. Estado e historial se escriben juntos.
-- Antigüedad calculada desde fechas reales del documento; se congela al resolver.
-- Retiro lógico de incidencias solo para admin y con confirmación. Conserva historial.
+Las credenciales del cliente web se ubican en `public/js/firebase-config.js`. Este archivo contiene únicamente claves públicas para el SDK de cliente; la seguridad e integridad del sistema se garantizan mediante las reglas de seguridad de Firestore y Firebase Authentication.
 
-Los filtros por prioridad, categoría, estado y edificio se envían al servicio de
-Firestore integrado en develop mediante el PR #21. La búsqueda por título/folio
-se aplica en el navegador sobre esos resultados autorizados. El archivo de índices
-cubre las combinaciones de filtros, con y sin restricción de propietario.
-No hay paginación; el volumen previsto es el de la demostración académica.
-Los ejemplos locales de R1 no alimentan estas pantallas.
+### Estructura de `public/js/firebase-config.js`
 
-## Organización
+```javascript
+export const firebaseConfig = {
+    apiKey: 'TU_API_KEY',
+    authDomain: 'tu-proyecto.firebaseapp.com',
+    projectId: 'tu-proyecto',
+    storageBucket: 'tu-proyecto.firebasestorage.app',
+    messagingSenderId: '1234567890',
+    appId: '1:1234567890:web:abcdef123456'
+};
+```
 
-~~~text
-public/
-    index.html, login.html, registro.html
-    reportar.html, editar.html, incidencias.html, detalle.html
-    admin.html                    Panel aportado en autenticación
-    css/styles.css                Identidad visual compartida
-    assets/                       Escudos, abejas, panal e iconos
-    vistas/                       HTML reutilizable, incluidos los formularios
-    js/
-        auth.js, firebase.js      Integración de autenticación y datos
-        catalogos.js              Servicio de catálogos de develop (PR #21)
-        catalogos-ui.js           Opciones y etiquetas para los formularios
-        folio.js, estados.js      Transacciones del equipo
-        incidencias.js            Servicio y consultas de develop (PR #21)
-        incidencias-ui.js         Adaptación de fechas, edición completa y retiro
-        formulario-incidencia.js  Control común de alta y edición
-        funciones.js, ui.js       Presentación y navegación
-        validaciones.js           Validación compartida
-        mensajes.js, permisos.js  Mensajes y disponibilidad de acciones
-        antiguedad.js             Cálculo compartido, sin datos simulados
-        pages/                    Inicialización de cada pantalla
-docs/                             Modelo, evidencias y documentación
-firestore.rules                   Permisos y validación de escrituras
-firestore.indexes.json             Índice para consultas por propietario
-firebase.json                     Configuración Firebase; no ejecuta un backend
-AGENTS.md                         Convenciones de código de la clase
-~~~
+### Configuración requerida en Firebase Console
 
-Se usan cuatro espacios, punto y coma, bloques explícitos y vistas HTML separadas.
-Los datos de usuarios se muestran con `textContent`; `innerHTML` se limita a
-cargar vistas HTML estáticas del proyecto.
+1. **Firebase Authentication:**
+   - Activar el proveedor de inicio de sesión **Correo electrónico/contraseña** (Email/Password).
+   - Autorizar los dominios locales de prueba (`localhost`, `127.0.0.1`) en la pestaña de configuración de Authentication.
 
-## Validación y entrega
+2. **Cloud Firestore:**
+   - Crear la base de datos en modo producción.
+   - Desplegar las reglas de seguridad definidas en `firestore.rules`.
+   - Desplegar los índices compuestos especificados en `firestore.indexes.json` para permitir consultas filtradas por estado, prioridad, categoría y edificio combinadas con `fechaCreacion DESC`.
 
-La evidencia actual está en [frontend R2](docs/frontend-revision-2.md) y
-[capturas R2](docs/capturas/revision-2/README.md). Los casos y resultados se
-documentan en `docs/pruebas/`.
+---
 
-Las pruebas de esta entrega usan los SDK reales con Firebase Emulator local.
-No certifican la configuración, los índices o las reglas desplegadas en el proyecto
-remoto. Las herramientas de prueba se mantienen fuera de la entrega académica.
+## 🌱 Carga de datos semilla (Semilla)
 
-## Equipo y revisión
+El proyecto cuenta con una herramienta integrada para inicializar Firestore con catálogos e incidencias de prueba con identificadores fijos (`setDoc` con merge), lo que garantiza que la carga sea **idempotente** (se puede ejecutar múltiples veces sin duplicar información).
 
-| Persona | Responsabilidad | Issue |
+### Pasos para sembrar los datos:
+
+1. Iniciar el servidor local (`npx serve public`).
+2. Abrir en el navegador la página: `http://localhost:3000/seed.html`
+3. Hacer clic en el botón **"Cargar datos semilla"**.
+4. La consola y la pantalla confirmarán la escritura exitosa de los documentos.
+
+### Contenido de la semilla:
+
+- **Catálogos base:**
+  - `categorias`: Iluminación (`iluminacion`), Cómputo (`computo`), Limpieza (`limpieza`), Mantenimiento general (`mantenimiento`), Mobiliario (`mobiliario`).
+  - `edificios`: Edificio A (`edificio-a`), Edificio B (`edificio-b`), Biblioteca (`biblioteca`), Laboratorio de Cómputo (`lab-computo`), cada uno con sus aulas correspondientes.
+- **Incidencias de prueba:** 6 incidencias (`seed-001` a `seed-006`) distribuidas en estados `reportado`, `en_proceso` y `resuelto`.
+- **Subcolecciones de historial:** Movimientos en `historial_estados` para cada incidencia de muestra.
+- **Contador de folios:** Inicialización del documento `contadores/folios-2026` con `ultimoFolio: 6` para asegurar que el siguiente folio generado sea `RC-2026-0007`.
+
+---
+
+## 👥 Usuarios demo y roles
+
+El sistema implementa un modelo de control de acceso basado en roles (RBAC) con tres perfiles diferenciados:
+
+| Correo | Rol | Contraseña sugerida | Alcance y permisos |
+|---|---|---|---|
+| `admin@demo.test` | `admin` | `admin123` | **Control total:** Acceso al Dashboard de métricas, listado general de incidencias, cambio de estado, retiro lógico de incidencias y panel de administración (`admin.html`) para gestionar usuarios y asignar roles. |
+| `responsable@demo.test` | `responsable` | `demo1234` | **Operación técnica:** Acceso al Dashboard, listado general de incidencias del campus, pantalla de detalle, gestión de avance de estados (`reportado` → `en_proceso` → `resuelto`) con comentario obligatorio y actualización de prioridad. |
+| `reportante@demo.test` | `reportante` | `demo1234` | **Comunidad universitaria:** Reporte de nuevas incidencias (`reportar.html`) con validación y folio único, consulta de incidencias propias y visualización del detalle y avance. Sin acceso a Dashboard ni Administración. |
+
+### Alta y asignación de roles:
+- Todo nuevo registro realizado desde `registro.html` crea automáticamente el documento `usuarios/{uid}` con el rol `reportante`.
+- Para asignar o cambiar el rol de un usuario a `responsable` o `admin`, un usuario con rol `admin` puede hacerlo desde la pantalla `admin.html`, o bien asignarlo directamente en Firestore Console en el campo `rol` del documento `usuarios/{uid}`.
+- Por seguridad, las reglas de Firestore impiden que cualquier usuario modifique su propio rol.
+
+---
+
+## ⚙️ Reglas de negocio y funcionalidades principales
+
+### 1. Formulario de reporte y validaciones (`public/js/validaciones.js`)
+- **Título:** Entre 3 y 100 caracteres.
+- **Descripción:** Entre 10 y 500 caracteres, con contador visual de longitud en tiempo real.
+- **Aula o espacio:** Obligatorio, entre 1 y 100 caracteres.
+- **Catálogos obligatorios:** Categoría y edificio deben existir activamente en Firestore al momento del registro.
+- **Sanitización estricta:** Ningún campo permite texto compuesto únicamente por espacios en blanco (`.trim()`).
+- **Prevención de envíos dobles:** El botón de envío se desactiva y muestra estados de retroalimentación (`Validando…`, `Guardando…`) durante el procesamiento asíncrono.
+- **Detección de duplicados:** Advierte al usuario si intenta reportar una incidencia idéntica en el mismo edificio y aula dentro de una ventana de 5 minutos.
+
+### 2. Cálculo de antigüedad (`public/js/antiguedad.js`)
+- La función de dominio `calcularAntiguedad(fechaCreacion, fechaResolucion)` calcula los días transcurridos y categoriza la incidencia:
+  - **Reciente:** Menos de 3 días (0 a 2 días transcurridos).
+  - **Atención:** De 3 a 7 días transcurridos.
+  - **Rezagada:** Más de 7 días transcurridos (8 o más días).
+- **Visibilidad:** El indicador de antigüedad se muestra en tarjetas y en la pantalla de detalle **únicamente para incidencias abiertas** (`reportado`, `en_proceso`).
+- Para incidencias resueltas (`resuelto`), el cálculo se realiza respecto a su `fechaResolucion` registrada, manteniendo congelada la duración de atención.
+
+### 3. Flujo de estados e historial atómico (`public/js/estados.js`, `public/js/folio.js`)
+- Transición lineal y controlada: `reportado` → `en_proceso` → `resuelto`.
+- El cambio a estado `resuelto` exige obligatoriamente un comentario descriptivo de la solución.
+- Actualización atómica con `writeBatch`: el nuevo estado de la incidencia y el registro en la subcolección `historial_estados` se persisten en una sola operación indivisible.
+- Generación de folios correlativos únicos (`RC-2026-XXXX`) mediante `runTransaction` sobre el contador central en Firestore.
+
+---
+
+## 📁 Estructura del repositorio
+
+```text
+Reporta_Campus/
+├── public/                       # Aplicación web estática lista para servir
+│   ├── index.html                # Portada principal y bienvenida
+│   ├── login.html                # Inicio de sesión
+│   ├── registro.html             # Registro de nuevos usuarios
+│   ├── incidencias.html          # Listado y filtros de incidencias
+│   ├── detalle.html              # Vista detallada y seguimiento de incidencia
+│   ├── reportar.html             # Formulario de alta de nueva incidencia
+│   ├── editar.html               # Edición de incidencia (autor / personal autorizado)
+│   ├── dashboard.html            # Métricas y estadísticas operativas
+│   ├── admin.html                # Panel de administración de usuarios y roles
+│   ├── seed.html                 # Herramienta web para carga de semilla
+│   ├── css/
+│   │   └── styles.css            # Estilos personalizados e identidad visual UG
+│   ├── assets/                   # Logotipos, escudos, abejas e iconos SVG
+│   ├── data/
+│   │   └── seed.json             # Estructura JSON de datos iniciales de prueba
+│   ├── vistas/                   # Plantillas HTML modulares cargadas dinámicamente
+│   │   ├── encabezado.html       # Navegación responsiva según rol de sesión
+│   │   ├── pie.html              # Pie de página institucional
+│   │   ├── formulario-incidencia.html # Estructura común del formulario
+│   │   ├── tarjeta-incidencia.html    # Tarjeta de resumen para listados
+│   │   ├── detalle-incidencia.html    # Plantilla de información completa
+│   │   └── movimiento-historial.html  # Fila del historial de transiciones
+│   └── js/                       # Lógica modular en ES Modules
+│       ├── firebase-config.js    # Credenciales de conexión a Firebase
+│       ├── firebase.js           # Exportaciones centralizadas de Firebase SDK
+│       ├── auth.js               # Control de sesión y observador de autenticación
+│       ├── validaciones.js       # Reglas de validación de formularios y catálogos
+│       ├── antiguedad.js         # Cálculo de días y rangos de antigüedad
+│       ├── formulario-incidencia.js # Manejador de alta y edición de reportes
+│       ├── folio.js              # Generación atómica de folios únicos
+│       ├── estados.js            # Transición y registro de historial con batch
+│       ├── incidencias.js        # Consultas de Firestore y filtros
+│       ├── incidencias-ui.js     # Renderizado y manipulación de incidencias
+│       ├── catalogos.js          # Acceso a categorías y edificios
+│       ├── mensajes.js           # Gestión accesible de alertas y errores
+│       ├── permisos.js           # Reglas de visualización por rol
+│       ├── seed.js               # Ejecución de datos semilla
+│       ├── ui.js                 # Comportamiento global de interfaz y modales
+│       └── pages/                # Controladores específicos por página
+├── docs/                         # Documentación técnica, modelo de datos y evidencias
+├── firestore.rules               # Reglas de seguridad declarativas de Firestore
+├── firestore.indexes.json        # Definición de índices compuestos
+├── firebase.json                 # Configuración de servicios Firebase
+├── AGENTS.md                     # Convenciones de código y estilo del equipo
+└── README.md                     # Documentación principal de la entrega
+```
+
+---
+
+## 👥 Equipo de trabajo (Equipo 09)
+
+| Integrante | Rol en la entrega | Módulo principal |
 |---|---|---|
-| Néstor Isaac Hernández Durán | A · Integración y documentación | #11 |
-| Juan Manuel Razo Gayosso | B · Interfaz, formularios y filtros | #12 |
-| Javier Guillermo Cú Rangel | C · Persistencia y CRUD | #13 |
-| Juan Carlos Zuñiga Alfaro | D · Estados, historial y antigüedad | #14 |
-| David Zapien Sabedra | E · Autenticación y permisos | #15 |
+| **Néstor Isaac Hernández Durán** | Integrador / Product Owner | Dashboard (HU-05), métricas y datos semilla |
+| **Juan Manuel Razo Gayosso** | Desarrollador Frontend | Interfaz, vistas responsivas y estados de pantalla |
+| **Javier Guillermo Cú Rangel** | Desarrollador Backend | Reglas de negocio, transiciones atómicas y folios |
+| **Juan Carlos Zúñiga Alfaro** | Desarrollador Fullstack | Validaciones de formulario, cálculo de antigüedad y README final |
+| **David Zapien Sabedra** | Seguridad e Infraestructura | Autenticación, reglas de Firestore y panel de administración |
 
-Esta rama incorpora develop con los PR #17, #19 y #21 y adapta la interfaz a sus
-servicios. Requiere revisión humana antes de fusionar
-en develop. El issue #12 se mantiene abierto hasta comprobar la entrega integrada.
+---
 
-## Diseño
+## 🏛️ Identidad y diseño
 
-Identidad inspirada en la Universidad de Guanajuato. Escudos y referencias en
-`docs/referencias-diseno-ug.md` y `public/assets/README.md`. Proyecto académico,
-sin afirmación de ser un servicio institucional oficial.
+Proyecto académico desarrollado con identidad inspirada en la **Universidad de Guanajuato** (combinación institucional de azul y amarillo, tipografía Raleway, iconografía de panal y abejas representativas).

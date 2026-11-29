@@ -1,10 +1,24 @@
-// Función de dominio compartida: días completos transcurridos, sin fechas de muestra.
-export function calcularAntiguedad(fechaCreacion, fechaResolucion = null, ahora = new Date()) {
-    if (fechaCreacion == null || fechaCreacion === '') {
-        return null;
+// Convierte Date o Timestamp de Firestore o string ISO a milisegundos numericos
+function normalizarMilisegundos(fecha) {
+    if (fecha == null || fecha === '') {
+        return NaN;
     }
-    const inicio = new Date(fechaCreacion).getTime();
-    const fin = new Date(fechaResolucion ?? ahora).getTime();
+    if (typeof fecha.toDate === 'function') {
+        return fecha.toDate().getTime();
+    }
+    if (typeof fecha.seconds === 'number') {
+        return fecha.seconds * 1000;
+    }
+    if (fecha instanceof Date) {
+        return fecha.getTime();
+    }
+    return new Date(fecha).getTime();
+}
+
+// Calcula los dias transcurridos y clasifica en Reciente (<3 dias) Atencion (3-7 dias) o Rezagada (>7 dias)
+export function calcularAntiguedad(fechaCreacion, fechaResolucion = null, ahora = new Date()) {
+    const inicio = normalizarMilisegundos(fechaCreacion);
+    const fin = normalizarMilisegundos(fechaResolucion ?? ahora);
     if (!Number.isFinite(inicio) || !Number.isFinite(fin)) {
         return null;
     }
@@ -18,6 +32,7 @@ export function calcularAntiguedad(fechaCreacion, fechaResolucion = null, ahora 
     return { dias, rango };
 }
 
+// Obtiene la antiguedad segun el estado: las resueltas se congelan con fechaResolucion
 export function antiguedadDeIncidencia(incidencia) {
     if (incidencia.estado === 'resuelto') {
         if (!incidencia.fechaResolucion) {
@@ -31,6 +46,7 @@ export function antiguedadDeIncidencia(incidencia) {
     return null;
 }
 
+// Renderiza la etiqueta de antiguedad solo en incidencias abiertas
 export function mostrarAntiguedad(elemento, incidencia) {
     const antiguedad = antiguedadDeIncidencia(incidencia);
     if (!antiguedad || incidencia.estado === 'resuelto') {

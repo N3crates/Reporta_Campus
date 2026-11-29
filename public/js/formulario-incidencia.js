@@ -106,11 +106,22 @@ export async function iniciarFormulario(edicion) {
                 ocultarMensaje(avisoDuplicado);
             }
             const datos = Object.fromEntries(new FormData(formulario));
+
+            // Eliminar espacios en blanco sobrantes antes de validar y persistir
+            for (const clave of ['titulo', 'descripcion', 'aula']) {
+                if (typeof datos[clave] === 'string') {
+                    datos[clave] = datos[clave].trim();
+                }
+            }
+
+            // Validar campos obligatorios y longitudes minimas o maximas
             const errores = validarIncidencia(datos);
             if (errores.length > 0) {
                 mostrarErroresFormulario(formulario, alerta, errores);
                 return;
             }
+
+            // Bloquear el boton para evitar envios dobles durante la peticion
             boton.disabled = true;
             boton.textContent = 'Validando…';
             mostrarMensaje(carga, 'Validando el reporte…', { enfocar: false });
