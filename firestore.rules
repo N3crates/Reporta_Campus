@@ -184,12 +184,12 @@ service cloud.firestore {
         }
 
         match /categorias/{id} {
-            allow read: if true;
+            allow read: if autenticado();
             allow write: if administrador();
         }
 
         match /edificios/{id} {
-            allow read: if true;
+            allow read: if autenticado();
             allow write: if administrador();
         }
 

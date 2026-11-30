@@ -1,14 +1,8 @@
 import { cargarVista } from '../funciones.js';
+import { db, collection, getDocs, doc, updateDoc, deleteDoc } from '../firebase.js';
+import { requiereRol } from '../auth.js';
+
 let plantillaFila;
-import { db } from '../firebase.js';
-import { usuarioActual } from '../auth.js';
-import {
-    collection,
-    getDocs,
-    doc,
-    updateDoc,
-    deleteDoc
-} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
 const ESTILOS_ROL = {
     reportante: 'role-badge role-badge--reportante',
@@ -187,26 +181,23 @@ function configurarEventos() {
 }
 
 async function iniciarAdmin() {
-    const usuario = await usuarioActual();
-
-    if (!usuario) {
-        window.location.href = 'login.html';
-        return;
-    }
-    if (usuario.rol !== 'admin') {
-        window.location.href = 'index.html';
-        return;
-    }
-
-    uidAdminActual = usuario.uid;
-    document.getElementById('contenido-admin')?.classList.remove('hidden');
-    configurarEventos();
-
     try {
+        const usuario = await requiereRol(['admin']);
+        if (!usuario) {
+            return;
+        }
+
+        uidAdminActual = usuario.uid;
+        document.getElementById('contenido-admin')?.classList.remove('hidden');
+        configurarEventos();
         plantillaFila = await cargarVista('vistas/fila-usuario.html');
         await cargarUsuarios(usuario.uid);
     } catch (error) {
-        console.error('Error cargado panel:', error);
+        if (uidAdminActual === null && error.code === 'permission-denied') {
+            window.location.href = 'index.html';
+            return;
+        }
+        console.error('Error al cargar el panel:', error);
         mostrarAlerta('Error al cargar los datos.', true);
     }
 }

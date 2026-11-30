@@ -1,6 +1,7 @@
-import { db, collection, getDocs, query, orderBy, doc, getDoc } from './firebase.js'
-import { usuarioActual } from './auth.js'
-import { where, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js'
+import {
+    db, collection, getDocs, query, orderBy, doc, getDoc, where, updateDoc, serverTimestamp
+} from './firebase.js';
+import { usuarioActual } from './auth.js';
 
 function fechaAISO(valor) {
   if (!valor)

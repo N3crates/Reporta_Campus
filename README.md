@@ -88,13 +88,13 @@ El proyecto cuenta con una herramienta integrada para inicializar Firestore con 
 
 ## 👥 Usuarios demo y roles
 
-El sistema implementa un modelo de control de acceso basado en roles (RBAC) con tres perfiles diferenciados:
+El sistema implementa un modelo de control de acceso basado en roles (RBAC) con tres perfiles. Crea las cuentas de prueba con contraseñas únicas y compártelas solo por un canal privado.
 
-| Correo | Rol | Contraseña sugerida | Alcance y permisos |
-|---|---|---|---|
-| `admin@demo.test` | `admin` | `admin123` | **Control total:** Acceso al Dashboard de métricas, listado general de incidencias, cambio de estado, retiro lógico de incidencias y panel de administración (`admin.html`) para gestionar usuarios y asignar roles. |
-| `responsable@demo.test` | `responsable` | `demo1234` | **Operación técnica:** Acceso al Dashboard, listado general de incidencias del campus, pantalla de detalle, gestión de avance de estados (`reportado` → `en_proceso` → `resuelto`) con comentario obligatorio y actualización de prioridad. |
-| `reportante@demo.test` | `reportante` | `demo1234` | **Comunidad universitaria:** Reporte de nuevas incidencias (`reportar.html`) con validación y folio único, consulta de incidencias propias y visualización del detalle y avance. Sin acceso a Dashboard ni Administración. |
+| Correo de ejemplo | Rol | Alcance y permisos |
+|---|---|---|
+| `admin@demo.test` | `admin` | **Control total:** Acceso al Dashboard de métricas, listado general de incidencias, cambio de estado, retiro lógico de incidencias y panel de administración (`admin.html`) para gestionar usuarios y asignar roles. |
+| `responsable@demo.test` | `responsable` | **Operación técnica:** Acceso al Dashboard, listado general de incidencias del campus, pantalla de detalle, gestión de avance de estados (`reportado` → `en_proceso` → `resuelto`) con comentario obligatorio y actualización de prioridad. |
+| `reportante@demo.test` | `reportante` | **Comunidad universitaria:** Reporte de nuevas incidencias (`reportar.html`) con validación y folio único, consulta de incidencias propias y visualización del detalle y avance. Sin acceso a Dashboard ni Administración. |
 
 ### Alta y asignación de roles:
 - Todo nuevo registro realizado desde `registro.html` crea automáticamente el documento `usuarios/{uid}` con el rol `reportante`.
