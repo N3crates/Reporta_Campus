@@ -1,0 +1,29 @@
+name: Comprobación aislada de permisos R3
+
+on:
+  push:
+    branches: [test/r3-auth-emulator]
+
+permissions:
+  contents: read
+
+jobs:
+  firebase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Ejecutar Authentication y Firestore en el emulador
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/firebase-test" --no-audit --no-fund firebase-tools@15.33.0 firebase@10.8.0 @firebase/rules-unit-testing@3.0.4
+          cp .github/test-r3.mjs "$RUNNER_TEMP/firebase-test/"
+          "$RUNNER_TEMP/firebase-test/node_modules/.bin/firebase" emulators:exec --only auth,firestore --project demo-reportacampus-auth "node '$RUNNER_TEMP/firebase-test/test-r3.mjs'"
