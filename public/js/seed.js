@@ -1,5 +1,4 @@
-import { db } from './firebase.js';
-import { doc, setDoc } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+import { db, doc, setDoc } from './firebase.js';
 
 const CATEGORIAS_INICIALES = [
     { id: 'iluminacion', nombre: 'Iluminación' },
