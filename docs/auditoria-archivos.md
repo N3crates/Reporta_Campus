@@ -74,7 +74,6 @@ la presentación local. El checkout queda separado de las herramientas externas.
 
 ## Archivos nuevos con una función concreta
 
-- `AGENTS.md`: convención de estilo para próximos cambios de Codex en este repo.
 - `public/js/funciones.js`: funciones compartidas de presentación.
 - `public/vistas/encabezado.html` y `pie.html`: estructura común de las páginas.
 - `public/vistas/tarjeta-incidencia.html`: estructura de una tarjeta.
