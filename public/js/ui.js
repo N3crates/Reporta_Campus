@@ -60,6 +60,9 @@ async function prepararSesion() {
         document
             .getElementById('nav-link-admin')
             .classList.toggle('hidden', usuario.rol !== 'admin');
+        document
+            .getElementById('nav-link-dashboard')
+            .classList.toggle('hidden', !['responsable', 'admin'].includes(usuario.rol));
         contenedor
             .querySelector('#btn-cerrar-sesion')
             .addEventListener('click', async function (evento) {

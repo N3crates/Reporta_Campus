@@ -6,6 +6,53 @@
     --yellow: #ffd300;
     --paper: #f5f6f8;
 }
+
+.dashboard-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 36px;
+    background: var(--ink) url('../assets/panal.svg') right center / 300px;
+    color: white;
+    border-radius: 16px;
+    border-top: 5px solid var(--yellow);
+    padding: 36px;
+}
+.dashboard-total {
+    text-align: center;
+    flex-shrink: 0;
+    min-width: 170px;
+}
+.dashboard-hero .eyebrow {
+    color: var(--yellow);
+}
+.dashboard-total img {
+    margin: 0 auto;
+}
+.dashboard-card {
+    min-width: 0;
+    padding: 26px;
+    overflow-wrap: anywhere;
+}
+.dashboard-number {
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 20px 0 12px;
+}
+@media (max-width: 639px) {
+    .dashboard-hero {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 26px;
+        padding: 26px;
+    }
+    .dashboard-total {
+        border-top: 1px solid #ffffff30;
+        padding-top: 22px;
+        min-width: 0;
+    }
+}
 body {
     font-family: 'Raleway', sans-serif;
     background: var(--paper);

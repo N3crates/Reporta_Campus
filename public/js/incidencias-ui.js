@@ -32,8 +32,8 @@ function normalizar(documento) {
     };
 }
 
-export async function obtenerIncidencias(filtros = {}) {
-    const incidencias = await consultarIncidencias(filtros);
+export async function obtenerIncidencias(filtros = {}, opciones = {}) {
+    const incidencias = await consultarIncidencias(filtros, opciones);
     return incidencias.filter(function (incidencia) {
         return !incidencia.eliminado;
     });
