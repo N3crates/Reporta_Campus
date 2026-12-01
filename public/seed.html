@@ -7,40 +7,118 @@
             content="width=device-width, initial-scale=1.0"
         />
         <meta
-            name="robots"
-            content="noindex"
+            name="theme-color"
+            content="#0a263d"
         />
-        <title>Cargar datos semilla · ReportaCampus</title>
+        <title>Semilla de pruebas · ReportaCampus</title>
+        <link
+            rel="icon"
+            href="assets/favicon.svg"
+            type="image/svg+xml"
+        />
+        <link
+            rel="preconnect"
+            href="https://fonts.googleapis.com"
+        />
+        <link
+            rel="preconnect"
+            href="https://fonts.gstatic.com"
+            crossorigin
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800;900&display=swap"
+            rel="stylesheet"
+        />
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        <link
+            rel="stylesheet"
+            href="css/styles.css"
+        />
     </head>
-    <body
-        style="
-            font-family: system-ui, sans-serif;
-            max-width: 40rem;
-            margin: 2rem auto;
-            padding: 0 1rem;
-        "
-    >
-        <h1>Datos semilla de ReportaCampus</h1>
-        <p>
-            Herramienta de desarrollo. Carga categorías, edificios, 6 incidencias de muestra con su
-            historial y el contador de folios en Firestore. Todos los datos son ficticios.
-        </p>
-        <p><strong>Elimina esta página antes del release v1.0.0.</strong></p>
-        <button
-            id="cargar"
-            type="button"
-            style="padding: 0.6rem 1.2rem; font-size: 1rem"
+    <body class="min-h-screen flex flex-col">
+        <a
+            class="skip-link"
+            href="#contenido"
         >
-            Cargar datos semilla
-        </button>
-        <pre
-            id="log"
-            role="status"
-            style="margin-top: 1.5rem; white-space: pre-wrap"
-        ></pre>
+            Saltar al contenido
+        </a>
+        <div id="encabezado"></div>
+
+        <main
+            id="contenido"
+            class="flex-1 w-full max-w-4xl mx-auto px-5 sm:px-8 py-8 sm:py-12"
+            tabindex="-1"
+        >
+            <p class="eyebrow mb-3">HERRAMIENTA DEL EQUIPO</p>
+            <h1 class="text-3xl font-extrabold">Semilla de pruebas</h1>
+            <p class="text-sm text-stone-500 leading-7 mt-4">
+                Carga un conjunto repetible para revisar el dashboard, los filtros y los
+                historiales.
+            </p>
+            <div
+                id="error-semilla"
+                role="alert"
+                tabindex="-1"
+                class="hidden form-alert form-alert-error mt-6"
+            ></div>
+            <section
+                id="controles-semilla"
+                hidden
+                class="panel p-6 sm:p-8 mt-7"
+            >
+                <h2 class="font-bold text-lg">Un conjunto para recorrer todos los casos</h2>
+                <ul class="text-sm text-stone-600 leading-7 list-disc pl-5 mt-4 space-y-2">
+                    <li>5 categorías, 4 edificios y 6 incidencias con IDs fijos.</li>
+                    <li>3 reportadas, 2 en proceso y 1 resuelta, con 10 movimientos base.</li>
+                    <li>Abiertas con 0, 2, 3, 7 y 8 días al crear el conjunto.</li>
+                    <li>Folios SEM y un contador independiente de los reportes reales.</li>
+                </ul>
+                <p class="text-sm text-stone-500 leading-7 mt-5">
+                    Al repetir la carga se conservan los reportes existentes, su fecha base y sus
+                    modificaciones. Se completan los documentos que falten.
+                </p>
+                <label
+                    class="flex gap-3 items-start text-sm mt-6"
+                    for="confirmar-semilla"
+                >
+                    <input
+                        id="confirmar-semilla"
+                        type="checkbox"
+                        class="mt-1 accent-[#0a263d]"
+                    />
+                    <span>
+                        Confirmo que estoy en el entorno de pruebas habilitado para cargar datos
+                        ficticios.
+                    </span>
+                </label>
+                <button
+                    id="cargar"
+                    type="button"
+                    class="btn-primary mt-6"
+                >
+                    Cargar o completar semilla
+                </button>
+                <p
+                    id="log"
+                    role="status"
+                    class="text-sm leading-7 mt-6 whitespace-pre-line"
+                ></p>
+                <a
+                    href="dashboard.html"
+                    class="btn-secondary mt-5"
+                >
+                    Consultar dashboard ↗
+                </a>
+            </section>
+        </main>
+        <div id="pie-pagina"></div>
         <script
             type="module"
-            src="js/seed.js"
+            src="js/ui.js"
+        ></script>
+        <script
+            type="module"
+            src="js/pages/semilla.js"
         ></script>
     </body>
 </html>

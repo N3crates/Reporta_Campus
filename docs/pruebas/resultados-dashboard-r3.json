@@ -1,0 +1,96 @@
+{
+    "fecha": "2026-11-30",
+    "entorno": "Edge, SDK Firebase web 10.8.0 y Firebase Emulator. Sin escrituras remotas.",
+    "pruebas": [
+        {
+            "prueba": "Dashboard: sin sesión redirige al login",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Dashboard: reportante bloqueado por URL y sin enlace de navegación",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Dashboard: responsable autorizado y conjunto vacío con ceros",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Semilla: responsable bloqueado aunque conozca la URL",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Semilla: exige confirmación y conserva el botón habilitado",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Semilla: cerrada por defecto, sin escrituras de incidencias",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Reglas: ni el administrador puede habilitar la semilla desde el cliente",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Semilla: guarda seis incidencias, diez movimientos y nueve catálogos",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Semilla: segunda carga sin duplicados ni cambio de fecha base o contador real",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Semilla: completa un movimiento faltante conservando la fecha base",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Dashboard: conteos 3/2/1 y abiertas 2/2/1 en los límites 0,2,3,7,8 días",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Dashboard: cifras coinciden con listado general y filtros por estado",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Dashboard: sin desborde horizontal a 320px",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Dashboard: sin desborde horizontal a 390px",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Dashboard: sin desborde horizontal a 768px",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Dashboard: sin desborde horizontal a 1440px",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Dashboard: no presenta cifras anteriores como actuales al perder conexión",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Reglas: reportante y responsable no pueden escribir incidencias de semilla",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Semilla: un cambio de seguimiento se conserva al repetir la carga",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Dashboard: excluye retiradas igual que el listado y actualiza las métricas",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Semilla: deshabilitarla impide volver a ejecutar escrituras",
+            "resultado": "Correcto"
+        },
+        {
+            "prueba": "Regresión: el alta normal funciona con semilla deshabilitada y continúa el folio real",
+            "resultado": "Correcto"
+        }
+    ],
+    "erroresNavegador": [],
+    "completo": true
+}
