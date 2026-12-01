@@ -138,7 +138,6 @@ async function prepararGestion(incidencia, usuario) {
                     : 'Seguimiento actualizado correctamente.';
             await iniciarDetalle(mensajeExito);
         } catch (error) {
-            window.alert('Detalle técnico del error: ' + (error?.code || '') + ' - ' + (error?.message || error));
             mostrarMensaje(alerta, mensajeError(error));
             botonGuardar.disabled = false;
             botonGuardar.textContent = textOriginalBoton;
@@ -201,7 +200,7 @@ async function mostrarDetalle(incidencia, usuario, catalogos, aviso) {
 
     const editar = vista.querySelector('#editar-incidencia');
     editar.hidden = !puedeEditar(usuario, incidencia);
-    editar.href = 'editar?id=' + encodeURIComponent(incidencia.id);
+    editar.href = 'editar.html?id=' + encodeURIComponent(incidencia.id);
     const eliminar = vista.querySelector('#eliminar-incidencia');
     eliminar.hidden = usuario.rol !== 'admin';
     eliminar.addEventListener('click', async function () {
