@@ -64,37 +64,49 @@ export const firebaseConfig = {
 
 ---
 
-## 🌱 Carga de datos semilla (Semilla)
+## Dashboard HU-05 y semilla repetible
 
-El proyecto cuenta con una herramienta integrada para inicializar Firestore con catálogos e incidencias de prueba con identificadores fijos (`setDoc` con merge), lo que garantiza que la carga sea **idempotente** (se puede ejecutar múltiples veces sin duplicar información).
+El dashboard está en `public/dashboard.html`. Solo responsable y admin pueden
+abrirlo. Consulta los mismos servicios que el listado y excluye las incidencias
+retiradas. Muestra conteos por estado y antigüedad de abiertas: menos de 3 días,
+de 3 a 7 y más de 7. El botón **Actualizar métricas** consulta el servidor;
+ante un error se ocultan las cifras anteriores y se permite reintentar.
 
-### Pasos para sembrar los datos:
+La semilla se carga desde `public/seed.html` mediante Live Server con una cuenta
+admin. Requiere habilitar `permitirSemilla: true` en `configuracion/entorno` desde
+Firebase Console, en el proyecto de desarrollo y con las reglas del repositorio.
+La app no puede cambiar esa habilitación. Después de la demostración se desactiva.
 
-1. Iniciar el servidor local (`npx serve public`).
-2. Abrir en el navegador la página: `http://localhost:3000/seed.html`
-3. Hacer clic en el botón **"Cargar datos semilla"**.
-4. La consola y la pantalla confirmarán la escritura exitosa de los documentos.
+- IDs fijos y escrituras `setDoc`: 5 categorías, 4 edificios, 6 incidencias
+  `rc-semilla-001` a `rc-semilla-006` y 10 movimientos base de historial.
+- Cifras iniciales: 3 reportadas, 2 en proceso y 1 resuelta; las 5 abiertas
+  se agrupan en 2 recientes, 2 de 3 a 7 días y 1 de más de 7.
+- Folios `SEM-2026-0001` a `SEM-2026-0006`, con contador `semilla-v1` separado
+  del contador anual de reportes reales.
+- La repetición conserva fecha base, reportes modificados e historiales y
+  completa documentos faltantes sin duplicarlos.
+- `demo-data.js` y `getDemoReports` no forman parte de las pantallas actuales.
 
-### Contenido de la semilla:
+Guías: [dashboard y validación](docs/dashboard-hu05.md) y
+[configuración y carga de semilla](docs/datos-semilla.md).
+Evidencia: `docs/capturas/revision-3/` y `docs/pruebas/resultados-dashboard-r3.json`.
+Las 22 comprobaciones de integración y 6 pruebas de métricas/índices se ejecutaron
+contra Firebase Emulator, sin escribir en el proyecto remoto.
 
-- **Catálogos base:**
-  - `categorias`: Iluminación (`iluminacion`), Cómputo (`computo`), Limpieza (`limpieza`), Mantenimiento general (`mantenimiento`), Mobiliario (`mobiliario`).
-  - `edificios`: Edificio A (`edificio-a`), Edificio B (`edificio-b`), Biblioteca (`biblioteca`), Laboratorio de Cómputo (`lab-computo`), cada uno con sus aulas correspondientes.
-- **Incidencias de prueba:** 6 incidencias (`seed-001` a `seed-006`) distribuidas en estados `reportado`, `en_proceso` y `resuelto`.
-- **Subcolecciones de historial:** Movimientos en `historial_estados` para cada incidencia de muestra.
-- **Contador de folios:** Inicialización del documento `contadores/folios-2026` con `ultimoFolio: 6` para asegurar que el siguiente folio generado sea `RC-2026-0007`.
+Los 31 índices compuestos existentes cubren las combinaciones de los filtros.
+El equipo debe publicarlos en Firebase y comprobar que estén listos antes de
+la demostración remota; el emulador no exige esos índices.
 
 ---
-
 ## 👥 Usuarios demo y roles
 
-El sistema implementa un modelo de control de acceso basado en roles (RBAC) con tres perfiles diferenciados:
+El sistema implementa un modelo de control de acceso basado en roles (RBAC) con tres perfiles. Crea las cuentas de prueba con contraseñas únicas y compártelas solo por un canal privado.
 
-| Correo | Rol | Contraseña sugerida | Alcance y permisos |
-|---|---|---|---|
-| `admin@demo.test` | `admin` | `admin123` | **Control total:** Acceso al Dashboard de métricas, listado general de incidencias, cambio de estado, retiro lógico de incidencias y panel de administración (`admin.html`) para gestionar usuarios y asignar roles. |
-| `responsable@demo.test` | `responsable` | `demo1234` | **Operación técnica:** Acceso al Dashboard, listado general de incidencias del campus, pantalla de detalle, gestión de avance de estados (`reportado` → `en_proceso` → `resuelto`) con comentario obligatorio y actualización de prioridad. |
-| `reportante@demo.test` | `reportante` | `demo1234` | **Comunidad universitaria:** Reporte de nuevas incidencias (`reportar.html`) con validación y folio único, consulta de incidencias propias y visualización del detalle y avance. Sin acceso a Dashboard ni Administración. |
+| Correo de ejemplo | Rol | Alcance y permisos |
+|---|---|---|
+| `admin@demo.test` | `admin` | **Control total:** Acceso al Dashboard de métricas, listado general de incidencias, cambio de estado, retiro lógico de incidencias y panel de administración (`admin.html`) para gestionar usuarios y asignar roles. |
+| `responsable@demo.test` | `responsable` | **Operación técnica:** Acceso al Dashboard, listado general de incidencias del campus, pantalla de detalle, gestión de avance de estados (`reportado` → `en_proceso` → `resuelto`) con comentario obligatorio y actualización de prioridad. |
+| `reportante@demo.test` | `reportante` | **Comunidad universitaria:** Reporte de nuevas incidencias (`reportar.html`) con validación y folio único, consulta de incidencias propias y visualización del detalle y avance. Sin acceso a Dashboard ni Administración. |
 
 ### Alta y asignación de roles:
 - Todo nuevo registro realizado desde `registro.html` crea automáticamente el documento `usuarios/{uid}` con el rol `reportante`.
@@ -188,8 +200,8 @@ Reporta_Campus/
 
 | Integrante | Rol en la entrega | Módulo principal |
 |---|---|---|
-| **Néstor Isaac Hernández Durán** | Integrador / Product Owner | Dashboard (HU-05), métricas y datos semilla |
-| **Juan Manuel Razo Gayosso** | Desarrollador Frontend | Interfaz, vistas responsivas y estados de pantalla |
+| **Néstor Isaac Hernández Durán** | Integrador / Product Owner | Integración y documentación de entrega |
+| **Juan Manuel Razo Gayosso** | Desarrollador Frontend | Interfaz, dashboard HU-05, métricas y datos semilla |
 | **Javier Guillermo Cú Rangel** | Desarrollador Backend | Reglas de negocio, transiciones atómicas y folios |
 | **Juan Carlos Zúñiga Alfaro** | Desarrollador Fullstack | Validaciones de formulario, cálculo de antigüedad y README final |
 | **David Zapien Sabedra** | Seguridad e Infraestructura | Autenticación, reglas de Firestore y panel de administración |

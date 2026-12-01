@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: Métricas: conjunto vacío devuelve ceros
+ok 1 - Métricas: conjunto vacío devuelve ceros
+  ---
+  duration_ms: 5.2472
+  type: 'test'
+  ...
+# Subtest: Métricas: límites 0, 2, 3, 7 y 8 días, excluyendo resueltas de los rangos
+ok 2 - Métricas: límites 0, 2, 3, 7 y 8 días, excluyendo resueltas de los rangos
+  ---
+  duration_ms: 2.141
+  type: 'test'
+  ...
+# Subtest: Métricas: reportadas y en proceso suman abiertas, retiradas excluidas
+ok 3 - Métricas: reportadas y en proceso suman abiertas, retiradas excluidas
+  ---
+  duration_ms: 0.2621
+  type: 'test'
+  ...
+# Subtest: Métricas: fecha y estado inválidos se señalan, sin inventar un rango
+ok 4 - Métricas: fecha y estado inválidos se señalan, sin inventar un rango
+  ---
+  duration_ms: 0.2547
+  type: 'test'
+  ...
+# Subtest: Índices: cubren las 31 combinaciones de filtros y propietario sin duplicados
+ok 5 - Índices: cubren las 31 combinaciones de filtros y propietario sin duplicados
+  ---
+  duration_ms: 1.0945
+  type: 'test'
+  ...
+# Subtest: Datos: ninguna pantalla o módulo público utiliza demo-data ni getDemoReports
+ok 6 - Datos: ninguna pantalla o módulo público utiliza demo-data ni getDemoReports
+  ---
+  duration_ms: 11.7734
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106.6509

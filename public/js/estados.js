@@ -1,4 +1,5 @@
-﻿import { db, doc, runTransaction, collection, serverTimestamp } from './firebase.js'
+
+import { db, doc, runTransaction, collection, serverTimestamp } from './firebase.js';
 import { protegerPagina } from './auth.js';
 import { crearError } from './mensajes.js';
 

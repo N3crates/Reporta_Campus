@@ -1,11 +1,16 @@
-import { auth, db, doc, getDoc, setDoc, serverTimestamp } from './firebase.js';
 import {
+    auth,
+    db,
+    doc,
+    getDoc,
+    setDoc,
+    serverTimestamp,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
     signOut,
     deleteUser,
     onAuthStateChanged
-} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+} from './firebase.js';
 
 export async function registrarUsuario(nombre, correo, password) {
     const credencial = await createUserWithEmailAndPassword(auth, correo.trim(), password);
@@ -67,7 +72,7 @@ export function usuarioActual() {
     });
 }
 
-export async function protegerPagina(rolesPermitidos = []) {
+export async function requiereRol(rolesPermitidos = []) {
     const usuario = await usuarioActual();
     if (!usuario) {
         window.location.href = 'login.html';
@@ -80,6 +85,8 @@ export async function protegerPagina(rolesPermitidos = []) {
     }
     return usuario;
 }
+
+export { requiereRol as protegerPagina };
 
 export async function redirigirSiAuntenticado() {
     const usuario = await usuarioActual();

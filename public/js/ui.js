@@ -70,7 +70,7 @@ async function prepararSesion() {
         if (linkAdmin) {
             linkAdmin.classList.toggle('hidden', usuario.rol !== 'admin');
         }
-
+      
         contenedor
             .querySelector('#btn-cerrar-sesion')
             .addEventListener('click', async function (evento) {

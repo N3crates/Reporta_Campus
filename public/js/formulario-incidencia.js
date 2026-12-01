@@ -1,5 +1,5 @@
 import { cargarVista, asignarFecha } from './funciones.js';
-import { protegerPagina } from './auth.js';
+import { requiereRol } from './auth.js';
 import { obtenerCatalogos, llenarOpciones } from './catalogos-ui.js';
 import {
     obtenerIncidencia, actualizarIncidencia, existeIncidenciaReciente
@@ -19,7 +19,7 @@ export async function iniciarFormulario(edicion) {
     const carga = document.getElementById('cargando-formulario');
     mostrarMensaje(carga, 'Verificando tu sesión…', { enfocar: false });
     try {
-        const usuario = await protegerPagina(['reportante', 'responsable', 'admin']);
+        const usuario = await requiereRol(['reportante', 'responsable', 'admin']);
         if (!usuario) {
             return;
         }
