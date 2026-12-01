@@ -1,4 +1,5 @@
 import { obtenerIncidencia, eliminarIncidencia } from '../incidencias-ui.js';
+import { actualizarIncidencia as actualizarMetaIncidencia } from '../incidencias.js';
 import { obtenerCatalogos, nombreCatalogo } from '../catalogos-ui.js';
 import {
     cargarVista,
@@ -15,6 +16,37 @@ import { mostrarAntiguedad } from '../antiguedad.js';
 import { mensajeError, mostrarMensaje, crearError } from '../mensajes.js';
 
 const contenido = document.getElementById('detalle-contenido');
+
+function mostrarCargandoDetalle(){
+    const skeleton = document.createElement('div')
+    skeleton.className = 'animate-pulse space-y-6'
+    skeleton.setAttribute('aria-busy', 'true')
+    skeleton.innerHTML = `
+        <div class="flex gap-3 items-center">
+            <div class="w-32 h-6 rounded bg-stone-200"></div>
+            <div class="w-24 h-4 rounded bg-stone-200"></div>
+        </div>
+        <div class="w-2/3 h-9 rounded bg-stone-200"></div>
+        <div class="grid lg:grid-cols-[1.1fr_1fr] gap-6 lg:gap-8">
+            <div class="panel p-6 sm:p-8 space-y-5">
+                <div class="w-48 h-5 rounded bg-stone-200"></div>
+                <div class="grid sm:grid-cols-2 gap-6">
+                    <div class="h-12 rounded bg-stone-200"></div>
+                    <div class="h-12 rounded bg-stone-200"></div>
+                    <div class="h-12 rounded bg-stone-200"></div>
+                    <div class="h-12 rounded bg-stone-200"></div>
+                </div>
+                <div class="h-24 rounded bg-stone-200"></div>
+            </div>
+            <div class="panel p-6 sm:p-8 space-y-4">
+                <div class="w-40 h-5 rounded bg-stone-200"></div>
+                <div class="h-16 rounded bg-stone-200"></div>
+                <div class="h-16 rounded bg-stone-200"></div>
+            </div>
+        </div>
+    `
+    contenido.replaceChildren(skeleton)
+}
 
 function crearMovimiento(movimiento, indice, cantidad, plantilla) {
     const vista = plantilla.content.cloneNode(true);
@@ -47,26 +79,41 @@ async function prepararGestion(incidencia, usuario) {
     }
     const plantilla = await cargarVista('vistas/gestion-incidencia.html');
     contenido.append(plantilla.content.cloneNode(true));
-    const selector = document.getElementById('nuevo-estado');
-    if (incidencia.estado === 'reportado') {
-        selector.add(new Option('En proceso', 'en_proceso'));
-    } else if (incidencia.estado === 'en_proceso') {
-        selector.add(new Option('Resuelto', 'resuelto'));
-    } else {
-        selector.disabled = true;
-        document.getElementById('btn-guardar-estado').disabled = true;
-        return;
+
+    const selectorEstado = document.getElementById('nuevo-estado')
+    const selectorPrioridad = document.getElementById('nueva-prioridad')
+    const botonGuardar = document.getElementById('btn-guardar-estado')
+
+    if(selectorPrioridad && incidencia.prioridad){
+        selectorPrioridad.value = incidencia.prioridad
     }
+    if(incidencia.estado === 'reportado'){
+        selectorEstado.add(new Option('En proceso', 'en_proceso'))
+        botonGuardar.textContent = 'Iniciar atencion ↗'
+    }else if(incidencia.estado === 'en_proceso'){
+        selectorEstado.add(new Option('Resuelto', 'resuelto'))
+        botonGuardar.textContent = 'Marcar como resuelto ↗'
+    }else{
+        selectorEstado.disabled = true
+        botonGuardar.disabled = true
+        return
+    }
+
     const formulario = document.getElementById('form-actualizar-estado');
     formulario.addEventListener('submit', async function (evento) {
         evento.preventDefault();
-        const boton = document.getElementById('btn-guardar-estado');
         const alerta = document.getElementById('error-gestion');
         const comentario = document.getElementById('comentario-seguimiento').value.trim();
-        if (boton.disabled) {
+        const estadoDestino = selectorEstado.value
+        const prioridadElegida = selectorPrioridad ? selectorPrioridad.value : incidencia.prioridad
+        const textOriginalBoton = botonGuardar.textContent
+
+        if (botonGuardar.disabled) {
             return;
         }
+
         alerta.classList.add('hidden');
+
         if (!comentario || comentario.length > 500) {
             mostrarMensaje(
                 alerta,
@@ -75,16 +122,26 @@ async function prepararGestion(incidencia, usuario) {
             document.getElementById('comentario-seguimiento').focus();
             return;
         }
-        boton.disabled = true;
-        boton.textContent = 'Guardando seguimiento…';
+
+        botonGuardar.disabled = true;
+        botonGuardar.textContent = estadoDestino === 'resuelto' ? 'Resolviendo incidencia' : 'Guardando seguimiento…'
+
         try {
-            await cambiarEstado(incidencia.id, selector.value, comentario, usuario.uid);
-            await iniciarDetalle('Seguimiento actualizado correctamente.');
+            if (selectorPrioridad && prioridadElegida !== incidencia.prioridad) {
+                await actualizarMetaIncidencia(incidencia.id, { prioridad: prioridadElegida });
+            }
+            await cambiarEstado(incidencia.id, estadoDestino, comentario, usuario.uid);
+
+            const mensajeExito =
+                estadoDestino === 'resuelto'
+                    ? 'Incidencia marcada como resuelta correctamente.'
+                    : 'Seguimiento actualizado correctamente.';
+            await iniciarDetalle(mensajeExito);
         } catch (error) {
+            window.alert('Detalle técnico del error: ' + (error?.code || '') + ' - ' + (error?.message || error));
             mostrarMensaje(alerta, mensajeError(error));
-        } finally {
-            boton.disabled = false;
-            boton.textContent = 'Guardar seguimiento ↗';
+            botonGuardar.disabled = false;
+            botonGuardar.textContent = textOriginalBoton;
         }
     });
 }
@@ -115,15 +172,19 @@ async function mostrarDetalle(incidencia, usuario, catalogos, aviso) {
     asignarTexto(vista, '[data-aula]', incidencia.aula);
     asignarTexto(vista, '[data-descripcion]', incidencia.descripcion);
     mostrarAntiguedad(vista.querySelector('[data-antiguedad]'), incidencia);
+
     const historial = vista.querySelector('[data-historial]');
+
     if (incidencia.errorHistorial || incidencia.historial.length === 0) {
         const mensaje = document.createElement('li');
         mensaje.className = 'text-sm text-stone-500';
         mensaje.textContent = 'Aún no hay movimientos registrados.';
+
         if (incidencia.errorHistorial) {
             mensaje.textContent =
                 'No se pudo consultar el historial. ' + mensajeError(incidencia.errorHistorial);
         }
+
         historial.append(mensaje);
     } else {
         incidencia.historial.forEach(function (movimiento, indice) {
@@ -137,9 +198,10 @@ async function mostrarDetalle(incidencia, usuario, catalogos, aviso) {
             );
         });
     }
+
     const editar = vista.querySelector('#editar-incidencia');
     editar.hidden = !puedeEditar(usuario, incidencia);
-    editar.href = 'editar.html?id=' + encodeURIComponent(incidencia.id);
+    editar.href = 'editar?id=' + encodeURIComponent(incidencia.id);
     const eliminar = vista.querySelector('#eliminar-incidencia');
     eliminar.hidden = usuario.rol !== 'admin';
     eliminar.addEventListener('click', async function () {

@@ -57,12 +57,19 @@ async function prepararSesion() {
             admin: 'Administrador'
         };
         contenedor.querySelector('[data-rol]').textContent = roles[usuario.rol] || 'Sin rol';
-        document
-            .getElementById('nav-link-admin')
-            .classList.toggle('hidden', usuario.rol !== 'admin');
-        contenedor
-            .querySelector('#btn-cerrar-sesion')
-            .addEventListener('click', async function (evento) {
+
+        const esStaff = usuario.rol === 'responsable' || usuario.rol === 'admin'
+        const linkDashboard = document.getElementById('nav-link-dashboard')
+        const linkAdmin = document.getElementById('nav-link-admin')
+
+        if(linkDashboard){
+            linkDashboard.classList.toggle('hidden', !esStaff)
+        }
+        if(linkAdmin){
+            linkAdmin.classList.toggle('hidden', usuario.rol !== 'admin')
+        }
+
+        contenedor.querySelector('#btn-cerrar-sesion').addEventListener('click', async function (evento) {
                 const boton = evento.currentTarget;
                 boton.disabled = true;
                 try {

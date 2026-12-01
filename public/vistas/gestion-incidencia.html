@@ -19,18 +19,30 @@
         novalidate
         class="mt-6 space-y-5"
     >
-        <div>
-            <label
-                for="nuevo-estado"
-                class="field-label"
-            >
-                Siguiente estado
-            </label>
-            <select
-                id="nuevo-estado"
-                class="field"
-                required
-            ></select>
+        <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+                <label
+                    for="nuevo-estado"
+                    class="field-label"
+                >
+                    Siguiente estado
+                </label>
+                <select
+                    id="nuevo-estado"
+                    class="field"
+                    required
+                ></select>
+            </div>
+            <div>
+                <label for="nueva-prioridad" class="field-label">
+                    Prioridad
+                </label>
+                <select id="nueva-prioridad" class="field">
+                    <option value="baja">Baja</option>
+                    <option value="media">Media</option>
+                    <option value="alta">Alta</option>
+                </select>
+            </div>
         </div>
         <div>
             <label
