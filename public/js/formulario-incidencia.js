@@ -81,7 +81,7 @@ export async function iniciarFormulario(edicion) {
             for (const campo of ['titulo', 'descripcion', 'aula', 'prioridad']) {
                 formulario.elements[campo].value = incidencia[campo] || '';
             }
-            const enlace = 'detalle.html?id=' + encodeURIComponent(id);
+            const enlace = 'detalle?id=' + encodeURIComponent(id);
             document.getElementById('cancelar-edicion').href = enlace;
             document.getElementById('volver-detalle').href = enlace;
             document.getElementById('volver-detalle').textContent = '← Volver al detalle';
@@ -162,7 +162,7 @@ export async function iniciarFormulario(edicion) {
                 }
                 document.getElementById('folio-generado').textContent = resultado.folio;
                 document.getElementById('success-detail').href =
-                    'detalle.html?id=' + encodeURIComponent(resultado.id);
+                    'detalle?id=' + encodeURIComponent(resultado.id);
                 // Tras un alta o una edición se continúa desde el registro guardado.
                 formulario.hidden = true;
                 mostrarMensaje(exito);

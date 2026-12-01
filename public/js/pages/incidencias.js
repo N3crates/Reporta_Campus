@@ -11,13 +11,6 @@ import {
     asignarIcono,
     normalizarTexto
 } from '../funciones.js';
-import { usuarioActual } from '../auth.js';
-
-usuarioActual().then((usuario) => {
-    if (!usuario) {
-        window.location.href = 'login.html';
-    }
-});
 
 const formulario = document.getElementById('filtros');
 const lista = document.getElementById('lista-incidencias');
@@ -57,7 +50,7 @@ function coincideConFiltros(incidencia, filtros) {
 
 function crearTarjeta(incidencia) {
     const vista = plantilla.content.cloneNode(true);
-    const enlace = 'detalle.html?id=' + encodeURIComponent(incidencia.id);
+    const enlace = 'detalle?id=' + encodeURIComponent(incidencia.id);
 
     asignarIcono(vista.querySelector('[data-icono]'), incidencia.categoriaId);
     mostrarEstado(vista.querySelector('[data-estado]'), incidencia.estado);
@@ -123,14 +116,42 @@ function mostrarIncidencias() {
     window.history.replaceState(null, '', direccion);
 }
 
+function mostrarCargando(activo){
+    if(activo){
+        document.getElementById('error-listado')?.classList.add('hidden')
+        document.getElementById('estado-vacio')?.classList.add('hidden')
+        document.getElementById('resultados-conteo').textContent = 'Consultando incidencias...'
+
+        const skeletons = Array.from({ length: 6}, () => {
+            const card = document.createElement('div')
+            card.className = 'panel p-6 animate-pulse space-y-4'
+            card.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <div class="w-11 h-11 rounded-xl bg-stone-200"></div>
+                    <div class="w-20 h-6 rounded-full bg-stone-200"></div>
+                </div>
+                <div class="w-28 h-3 rounded bg-stone-200 mt-4"></div>
+                <div class="w-3/4 h-5 rounded bg-stone-200"></div>
+                <div class="w-1/2 h-3 rounded bg-stone-200"></div>
+                <div class="border-t border-stone-100 pt-4 space-y-2">
+                    <div class="w-2/3 h-3 rounded bg-stone-200"></div>
+                    <div class="w-full h-3 rounded bg-stone-200"></div>
+                </div>
+            `
+            return card
+        })
+        lista.replaceChildren(...skeletons)
+    }
+}
+
 async function consultarFiltros() {
     const numero = ++numeroConsulta;
     const filtros = leerFiltros();
     const alerta = document.getElementById('error-listado');
     alerta.classList.add('hidden');
-    document.getElementById('estado-vacio').classList.add('hidden');
-    document.getElementById('resultados-conteo').textContent = 'Consultando incidencias…';
-    lista.setAttribute('aria-busy', 'true');
+    document.getElementById('reintentar-listado').hidden = true
+    lista.setAttribute('aria-busy', 'true')
+    mostrarCargando(true)
     try {
         const incidencias = await obtenerIncidencias({
             estado: filtros.estado,
@@ -176,6 +197,7 @@ async function iniciarListado() {
         if (!usuario) {
             return;
         }
+        mostrarCargando(true)
         document.getElementById('resultados-conteo').textContent = 'Cargando incidencias…';
         plantilla = await cargarVista('vistas/tarjeta-incidencia.html');
         catalogos = await obtenerCatalogos();
