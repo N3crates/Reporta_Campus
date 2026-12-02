@@ -21,12 +21,11 @@ export async function registrarIncidencia(payload, usuarioId = null) {
 
     const resultado = await runTransaction(db, async (transaction) => {
         const contadorDoc = await transaction.get(contadorRef);
-        let nuevoNumero = 1;
-
-        if (contadorDoc.exists()) {
-            nuevoNumero = (contadorDoc.data().ultimoFolio || 0) + 1;
+        const ultimoFolio = contadorDoc.exists() ? (contadorDoc.data().ultimoFolio ?? 0) : 0;
+        if (!Number.isInteger(ultimoFolio) || ultimoFolio < 0) {
+          throw new Error('El contador de folios tiene un valor inválido.');
         }
-
+      const nuevoNumero = ultimoFolio + 1;
         const consecutivo = String(nuevoNumero).padStart(4, '0');
         const folioGenerado = `RC-${anioActual}-${consecutivo}`;
         const fechaServidor = serverTimestamp();
@@ -69,7 +68,7 @@ export async function registrarIncidencia(payload, usuarioId = null) {
             id: nuevaIncidenciaRef.id,
             folio: folioGenerado
         }
-    })
+      }, { maxAttempts: 20 });
 
     return resultado
 }
