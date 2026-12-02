@@ -14,6 +14,17 @@ import {
     limpiarErroresFormulario
 } from './validaciones.js';
 
+function obtenerIdUrl(){
+    const params = new URLSearchParams(window.location.search)
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+    return params.get('id') || hashParams.get('id')
+}
+
+function enlaceDetalle(id){
+    const idCodificado = encodeURIComponent(id)
+    return `detalle.html?id=${idCodificado}#${idCodificado}`
+}
+
 export async function iniciarFormulario(edicion) {
     const alerta = document.getElementById('error-alert');
     const carga = document.getElementById('cargando-formulario');
@@ -23,7 +34,7 @@ export async function iniciarFormulario(edicion) {
         if (!usuario) {
             return;
         }
-        const id = new URLSearchParams(window.location.search).get('id');
+        const id = obtenerIdUrl()
         let incidencia = null;
         if (edicion) {
             if (!id) {
@@ -161,8 +172,8 @@ export async function iniciarFormulario(edicion) {
                     });
                 }
                 document.getElementById('folio-generado').textContent = resultado.folio;
-                document.getElementById('success-detail').href =
-                'detalle.html?id=' + encodeURIComponent(resultado.id);
+                document.getElementById('success-detail').href = enlaceDetalle(resultado.id)
+
                 // Tras un alta o una edición se continúa desde el registro guardado.
                 formulario.hidden = true;
                 mostrarMensaje(exito);

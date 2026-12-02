@@ -20,7 +20,7 @@ La aplicación está hecha con HTML, Tailwind por CDN, JavaScript modular y Fire
 2. Levantar el servidor local:
 
    ```bash
-   npx serve public
+   npx http-server public -c-1 -p 3000
    ```
 
 3. Abrir en el navegador la dirección local que indique la terminal (por lo general `http://localhost:3000`).

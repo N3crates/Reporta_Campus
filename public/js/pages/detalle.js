@@ -200,7 +200,8 @@ async function mostrarDetalle(incidencia, usuario, catalogos, aviso) {
 
     const editar = vista.querySelector('#editar-incidencia');
     editar.hidden = !puedeEditar(usuario, incidencia);
-    editar.href = 'editar.html?id=' + encodeURIComponent(incidencia.id);
+    const idCodificado = encodeURIComponent(incidencia.id)
+    editar.href = `editar.html?id=${idCodificado}#id=${idCodificado}`
     const eliminar = vista.querySelector('#eliminar-incidencia');
     eliminar.hidden = usuario.rol !== 'admin';
     eliminar.addEventListener('click', async function () {
@@ -243,7 +244,10 @@ async function iniciarDetalle(aviso = '') {
         if (!usuario) {
             return;
         }
-        const id = new URLSearchParams(window.location.search).get('id');
+
+        const params = new URLSearchParams(window.location.search)
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+        const id = params.get('id') || hashParams.get('id')
         if (!id) {
             throw crearError('not-found');
         }
