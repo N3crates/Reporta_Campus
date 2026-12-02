@@ -22,7 +22,7 @@ function obtenerIdUrl(){
 
 function enlaceDetalle(id){
     const idCodificado = encodeURIComponent(id)
-    return `detalle.html?id=${idCodificado}#${idCodificado}`
+    return `detalle.html?id=${idCodificado}#id=${idCodificado}`
 }
 
 export async function iniciarFormulario(edicion) {
@@ -92,7 +92,7 @@ export async function iniciarFormulario(edicion) {
             for (const campo of ['titulo', 'descripcion', 'aula', 'prioridad']) {
                 formulario.elements[campo].value = incidencia[campo] || '';
             }
-            const enlace = 'detalle.html?id=' + encodeURIComponent(id);
+            const enlace = enlaceDetalle(id)
             document.getElementById('cancelar-edicion').href = enlace;
             document.getElementById('volver-detalle').href = enlace;
             document.getElementById('volver-detalle').textContent = '← Volver al detalle';
