@@ -1,14 +1,31 @@
-import { categorias, edificios } from '../demo-data.js';
-import { obtenerIncidencias } from '../incidencias.js';
-import { cargarVista, asignarTexto, mostrarEstado, asignarFecha, asignarIcono, normalizarTexto } from '../funciones.js';
+import { mostrarAntiguedad } from '../antiguedad.js';
+import { obtenerIncidencias } from '../incidencias-ui.js';
+import { protegerPagina } from '../auth.js';
+import { obtenerCatalogos, llenarOpciones, nombreCatalogo } from '../catalogos-ui.js';
+import { mensajeError, mostrarMensaje } from '../mensajes.js';
+import {
+    cargarVista,
+    asignarTexto,
+    mostrarEstado,
+    asignarFecha,
+    asignarIcono,
+    normalizarTexto
+} from '../funciones.js';
 
 const formulario = document.getElementById('filtros');
 const lista = document.getElementById('lista-incidencias');
 let plantilla;
 let todas = [];
+let numeroConsulta = 0;
+let catalogos = { categorias: [], edificios: [] };
 
-const nombreCategoria = id => categorias[id] ?? id ?? 'Sin categoría';
-const nombreEdificio = id => edificios[id] ?? id ?? 'Sin edificio';
+function nombreCategoria(id) {
+    return nombreCatalogo(catalogos.categorias, id);
+}
+
+function nombreEdificio(id) {
+    return nombreCatalogo(catalogos.edificios, id);
+}
 
 function leerFiltros() {
     return {
@@ -33,7 +50,8 @@ function coincideConFiltros(incidencia, filtros) {
 
 function crearTarjeta(incidencia) {
     const vista = plantilla.content.cloneNode(true);
-    const enlace = 'detalle?id=' + encodeURIComponent(incidencia.id);
+    const idCodificado = encodeURIComponent(incidencia.id)
+    const enlace = `detalle.html?id=${idCodificado}#id=${idCodificado}`
 
     asignarIcono(vista.querySelector('[data-icono]'), incidencia.categoriaId);
     mostrarEstado(vista.querySelector('[data-estado]'), incidencia.estado);
@@ -54,6 +72,7 @@ function crearTarjeta(incidencia) {
     }
 
     asignarFecha(vista.querySelector('[data-fecha]'), incidencia.fechaCreacion);
+    mostrarAntiguedad(vista.querySelector('[data-antiguedad]'), incidencia);
 
     const detalle = vista.querySelector('[data-detalle]');
     detalle.href = enlace;
@@ -82,34 +101,149 @@ function mostrarIncidencias() {
     for (const incidencia of incidencias) {
         lista.append(crearTarjeta(incidencia));
     }
+
+    const parametros = new URLSearchParams();
+    for (const campo of ['buscar', 'estado', 'prioridad', 'categoria', 'edificio']) {
+        const valor = document.getElementById(campo).value;
+        if (valor) {
+            parametros.set(campo, valor);
+        }
+    }
+    const consulta = parametros.toString();
+    let direccion = 'incidencias.html';
+    if (consulta) {
+        direccion += '?' + consulta;
+    }
+    window.history.replaceState(null, '', direccion);
+}
+
+function mostrarCargando(activo){
+    if(activo){
+        document.getElementById('error-listado')?.classList.add('hidden')
+        document.getElementById('estado-vacio')?.classList.add('hidden')
+        document.getElementById('resultados-conteo').textContent = 'Consultando incidencias...'
+
+        const skeletons = Array.from({ length: 6}, () => {
+            const card = document.createElement('div')
+            card.className = 'panel p-6 animate-pulse space-y-4'
+            card.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <div class="w-11 h-11 rounded-xl bg-stone-200"></div>
+                    <div class="w-20 h-6 rounded-full bg-stone-200"></div>
+                </div>
+                <div class="w-28 h-3 rounded bg-stone-200 mt-4"></div>
+                <div class="w-3/4 h-5 rounded bg-stone-200"></div>
+                <div class="w-1/2 h-3 rounded bg-stone-200"></div>
+                <div class="border-t border-stone-100 pt-4 space-y-2">
+                    <div class="w-2/3 h-3 rounded bg-stone-200"></div>
+                    <div class="w-full h-3 rounded bg-stone-200"></div>
+                </div>
+            `
+            return card
+        })
+        lista.replaceChildren(...skeletons)
+    }
+}
+
+async function consultarFiltros() {
+    const numero = ++numeroConsulta;
+    const filtros = leerFiltros();
+    const alerta = document.getElementById('error-listado');
+    alerta.classList.add('hidden');
+    document.getElementById('reintentar-listado').hidden = true
+    lista.setAttribute('aria-busy', 'true')
+    mostrarCargando(true)
+    try {
+        const incidencias = await obtenerIncidencias({
+            estado: filtros.estado,
+            prioridad: filtros.prioridad,
+            categoriaId: filtros.categoria,
+            edificioId: filtros.edificio
+        });
+        if (numero !== numeroConsulta) {
+            return;
+        }
+        todas = incidencias;
+        mostrarIncidencias();
+    } catch (error) {
+        if (numero !== numeroConsulta) {
+            return;
+        }
+        lista.replaceChildren();
+        mostrarMensaje(alerta, mensajeError(error));
+        document.getElementById('resultados-conteo').textContent =
+            'No se pudo consultar el listado.';
+        document.getElementById('reintentar-listado').hidden = false;
+    } finally {
+        if (numero === numeroConsulta) {
+            lista.removeAttribute('aria-busy');
+        }
+    }
 }
 
 function limpiarFiltros() {
     formulario.reset();
-    mostrarIncidencias();
+    consultarFiltros();
 }
 
 async function iniciarListado() {
+    const alerta = document.getElementById('error-listado');
+    const reintentar = document.getElementById('reintentar-listado');
+    formulario.inert = true;
+    alerta.classList.add('hidden');
+    reintentar.hidden = true;
+    document.getElementById('estado-vacio').classList.add('hidden');
     try {
+        const usuario = await protegerPagina();
+        if (!usuario) {
+            return;
+        }
+        mostrarCargando(true)
         document.getElementById('resultados-conteo').textContent = 'Cargando incidencias…';
         plantilla = await cargarVista('vistas/tarjeta-incidencia.html');
-        todas = await obtenerIncidencias();
+        catalogos = await obtenerCatalogos();
+        llenarOpciones(
+            document.getElementById('categoria'),
+            catalogos.categorias,
+            'Todas las categorías'
+        );
+        llenarOpciones(
+            document.getElementById('edificio'),
+            catalogos.edificios,
+            'Todos los edificios'
+        );
+        const parametros = new URLSearchParams(window.location.search);
+        for (const campo of ['buscar', 'estado', 'prioridad', 'categoria', 'edificio']) {
+            document.getElementById(campo).value = parametros.get(campo) || '';
+        }
 
-        formulario.addEventListener('input', mostrarIncidencias);
-        formulario.addEventListener('change', mostrarIncidencias);
-        formulario.addEventListener('submit', function (evento) {
+        formulario.oninput = function (evento) {
+            if (evento.target.id === 'buscar') {
+                mostrarIncidencias();
+            }
+        };
+        formulario.onchange = function (evento) {
+            if (evento.target.id !== 'buscar') {
+                consultarFiltros();
+            }
+        };
+        formulario.onsubmit = function (evento) {
             evento.preventDefault();
-            mostrarIncidencias();
-        });
+            consultarFiltros();
+        };
 
-        document.getElementById('limpiar-filtros').addEventListener('click', limpiarFiltros);
-        document.getElementById('limpiar-vacio').addEventListener('click', limpiarFiltros);
-        mostrarIncidencias();
+        document.getElementById('limpiar-filtros').onclick = limpiarFiltros;
+        document.getElementById('limpiar-vacio').onclick = limpiarFiltros;
+        await consultarFiltros();
     } catch (error) {
-        console.error('No se pudo cargar el listado:', error);
-        document.getElementById('resultados-conteo').textContent =
-            'No se pudo cargar el listado. Intenta recargar la página.';
+        lista.replaceChildren();
+        mostrarMensaje(alerta, mensajeError(error));
+        reintentar.hidden = false;
+        document.getElementById('resultados-conteo').textContent = 'No se pudo cargar el listado.';
+    } finally {
+        formulario.inert = false;
     }
 }
 
+document.getElementById('reintentar-listado').addEventListener('click', iniciarListado);
 iniciarListado();

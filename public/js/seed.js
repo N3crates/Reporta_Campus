@@ -1,86 +1,131 @@
-// Carga los datos semilla (ficticios) en Firestore. Solo para desarrollo.
-import {
-    doc,
-    getDoc,
-    writeBatch,
-    Timestamp
-} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
-import { db } from './firebase.js';
+import { db, doc, getDoc, setDoc, runTransaction, serverTimestamp } from './firebase.js';
+import { requiereRol } from './auth.js';
+import { construirSemilla } from './datos-semilla.js';
+import { crearError } from './mensajes.js';
 
-const btn = document.getElementById('cargar');
-const log = document.getElementById('log');
-function escribir(texto) {
-    log.textContent += texto + '\n';
+const CATEGORIAS_INICIALES = [
+    { id: 'iluminacion', nombre: 'Iluminación' },
+    { id: 'computo', nombre: 'Cómputo' },
+    { id: 'limpieza', nombre: 'Limpieza' },
+    { id: 'mantenimiento', nombre: 'Mantenimiento general' },
+    { id: 'mobiliario', nombre: 'Mobiliario' }
+];
+
+const EDIFICIOS_INICIALES = [
+    {
+        id: 'edificio-a',
+        nombre: 'Edificio A',
+        aulas: ['Aula A-101', 'Aula A-102', 'Aula A-201', 'Pasillo Planta Alta']
+    },
+    {
+        id: 'edificio-b',
+        nombre: 'Edificio B',
+        aulas: ['Aula B-101', 'Aula B-102', 'Sala de Juntas', 'Sanitarios Planta Baja']
+    },
+    {
+        id: 'biblioteca',
+        nombre: 'Biblioteca',
+        aulas: ['Sala General', 'Cubículos de Estudio', 'Módulo de Préstamo']
+    },
+    {
+        id: 'lab-computo',
+        nombre: 'Laboratorio de Cómputo',
+        aulas: ['Lab Redes', 'Lab Desarrollo de Software', 'Centro de Servidores']
+    }
+];
+
+export async function ejecutarSemillaCatalogos() {
+    for (const cat of CATEGORIAS_INICIALES) {
+        await setDoc(
+            doc(db, 'categorias', cat.id),
+            {
+                nombre: cat.nombre
+            },
+            { merge: true }
+        );
+    }
+
+    for (const edif of EDIFICIOS_INICIALES) {
+        await setDoc(
+            doc(db, 'edificios', edif.id),
+            {
+                nombre: edif.nombre,
+                aulas: edif.aulas
+            },
+            { merge: true }
+        );
+    }
+
+    return { categorias: CATEGORIAS_INICIALES.length, edificios: EDIFICIOS_INICIALES.length };
 }
-const aFecha = (iso) => Timestamp.fromDate(new Date(iso));
 
-async function cargarSemilla() {
-    const respuesta = await fetch('data/seed.json');
-    if (!respuesta.ok) {
-        throw new Error('No se pudo leer data/seed.json');
+export async function cargarSemilla() {
+    const usuario = await requiereRol(['admin']);
+    if (!usuario) {
+        throw crearError('unauthenticated');
     }
-    const seed = await respuesta.json();
-    const batch = writeBatch(db);
-    let total = 0;
-
-    // Catálogos: IDs fijos, por lo que cargar dos veces no duplica nada
-    for (const [id, datos] of Object.entries(seed.categorias)) {
-        batch.set(doc(db, 'categorias', id), datos);
-        total++;
+    const configuracion = await getDoc(doc(db, 'configuracion', 'entorno'));
+    if (!configuracion.exists() || configuracion.data().permitirSemilla !== true) {
+        throw crearError(
+            'validacion',
+            'La semilla está deshabilitada. El administrador del proyecto debe habilitarla en el entorno de pruebas.'
+        );
     }
-    for (const [id, datos] of Object.entries(seed.edificios)) {
-        batch.set(doc(db, 'edificios', id), datos);
-        total++;
-    }
-
-    // Incidencias con su subcolección historial_estados
-    for (const [id, { historial, ...datos }] of Object.entries(seed.incidencias)) {
-        batch.set(doc(db, 'incidencias', id), {
-            ...datos,
-            fechaCreacion: aFecha(datos.fechaCreacion),
-            fechaActualizacion: aFecha(datos.fechaActualizacion),
-            ...(datos.fechaResolucion && { fechaResolucion: aFecha(datos.fechaResolucion) })
-        });
-        total++;
-        historial.forEach((paso, i) => {
-            const idPaso = String(i + 1).padStart(2, '0');
-            batch.set(doc(db, 'incidencias', id, 'historial_estados', idPaso), {
-                ...paso,
-                fecha: aFecha(paso.fecha)
-            });
-            total++;
-        });
-    }
-
-    // Contador de folios: solo se crea si no existe, para no reiniciar folios reales
-    for (const [id, datos] of Object.entries(seed.contadores)) {
-        const ref = doc(db, 'contadores', id);
-        if ((await getDoc(ref)).exists()) {
-            escribir(`contadores/${id} ya existe: no se modifica.`);
-        } else {
-            batch.set(ref, datos);
-            total++;
+    const metadataRef = doc(db, 'semillas', 'reportacampus-v1');
+    await runTransaction(db, async function (transaccion) {
+        const metadata = await transaccion.get(metadataRef);
+        if (!metadata.exists()) {
+            transaccion.set(metadataRef, { fechaBase: serverTimestamp() });
+        }
+    });
+    const metadata = await getDoc(metadataRef);
+    const registros = construirSemilla(metadata.data().fechaBase, usuario);
+    const existentes = await Promise.all(
+        registros.map(function (registro) {
+            return getDoc(doc(db, 'incidencias', registro.id));
+        })
+    );
+    for (const existente of existentes) {
+        if (existente.exists() && existente.data().origen !== 'semilla-v1') {
+            throw crearError(
+                'validacion',
+                'Un ID reservado de semilla ya pertenece a otro registro. No se modificó ese registro.'
+            );
         }
     }
-
-    await batch.commit();
-    escribir(`Listo: ${total} documentos escritos.`);
+    const catalogos = await ejecutarSemillaCatalogos();
+    let nuevas = 0;
+    let movimientos = 0;
+    for (let indice = 0; indice < registros.length; indice++) {
+        const registro = registros[indice];
+        const referencia = doc(db, 'incidencias', registro.id);
+        if (!existentes[indice].exists()) {
+            await setDoc(referencia, {
+                ...registro.datos,
+                fechaActualizacion: serverTimestamp()
+            });
+            nuevas++;
+        }
+        for (const movimiento of registro.movimientos) {
+            const movimientoRef = doc(
+                db,
+                'incidencias',
+                registro.id,
+                'historial_estados',
+                movimiento.id
+            );
+            const existente = await getDoc(movimientoRef);
+            if (!existente.exists()) {
+                const { id, ...datos } = movimiento;
+                await setDoc(movimientoRef, datos);
+            }
+            movimientos++;
+        }
+    }
+    await setDoc(doc(db, 'contadores', 'semilla-v1'), {
+        ultimoFolio: 6,
+        prefijo: 'SEM',
+        fechaActualizacion: serverTimestamp()
+    });
+    return { ...catalogos, incidencias: registros.length, nuevas, movimientos };
 }
-
-btn.addEventListener('click', async () => {
-    if (!confirm('Se cargarán datos de demostración en Firestore. ¿Continuar?')) {
-        return;
-    }
-    btn.disabled = true;
-    log.textContent = '';
-    try {
-        await cargarSemilla();
-    } catch (error) {
-        escribir('Error: ' + error.message);
-        escribir(
-            'Revisa la configuración y los permisos del entorno de pruebas. No abras las reglas de forma global.'
-        );
-    } finally {
-        btn.disabled = false;
-    }
-});
